@@ -34,7 +34,6 @@ export async function generateRecommendation(
 【候補 ${i + 1}】
 タイトル: ${novel.title}
 著者: ${novel.author}
-ジャンル: ${novel.genre}
 あらすじ: ${novel.description}
 `.trim()
     )

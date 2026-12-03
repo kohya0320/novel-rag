@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: '小説検索AI - 読みたい小説をAIが見つける',
-  description: '28,000冊以上の小説データベースをAIが解析。読みたい小説の雰囲気やテーマを入力するだけで、ぴったりの作品を見つけます。ミステリー・SF・ロマンス・日本小説・海外小説に対応。',
+  description: '約28,000冊の小説のあらすじをAIが解析。読みたい小説の雰囲気やテーマを文章で入力するだけで、あらすじの近い作品とおすすめ理由を提案します。',
 }
 
 export default function RootLayout({
@@ -22,12 +22,23 @@ export default function RootLayout({
             </a>
             <nav className="flex items-center gap-4 text-xs text-slate-400">
               <a href="/" className="hover:text-white transition">ホーム</a>
+              <a href="/ranking" className="hover:text-white transition">ランキング</a>
               <a href="/about" className="hover:text-white transition">このサービスについて</a>
-              <a href="/privacy" className="hover:text-white transition">プライバシーポリシー</a>
+              <a href="/privacy" className="hover:text-white transition hidden sm:inline">プライバシーポリシー</a>
             </nav>
           </div>
         </header>
         {children}
+        <footer className="bg-slate-900 border-t border-slate-800 py-8 text-center text-xs text-slate-500 space-y-3">
+          <nav className="flex flex-wrap justify-center gap-4">
+            <a href="/" className="hover:text-slate-300">ホーム</a>
+            <a href="/ranking" className="hover:text-slate-300">人気小説ランキング</a>
+            <a href="/about" className="hover:text-slate-300">このサービスについて</a>
+            <a href="/privacy" className="hover:text-slate-300">プライバシーポリシー</a>
+          </nav>
+          <p>書籍データ提供：楽天ブックス ／ 当サイトは楽天アフィリエイト・Amazonアソシエイトに参加しています</p>
+          <p>© 小説検索AI</p>
+        </footer>
         <Script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7740553441831307"

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { rakutenLink, amazonLink } from '@/lib/links'
 
 interface Novel {
   id: number
@@ -12,17 +13,6 @@ interface Novel {
   review_average?: number
   review_count?: number
   similarity: number
-}
-
-interface FeaturedNovel {
-  id: number
-  title: string
-  author: string
-  genre: string
-  description: string
-  image_url?: string
-  review_average?: number
-  review_count?: number
 }
 
 interface SearchResult {
@@ -38,19 +28,6 @@ const EXAMPLE_QUERIES = [
   '読後に感動できる、余韻の残る小説',
   '仲間との成長や友情を楽しめるファンタジー',
 ]
-
-const GENRES = ['ミステリー・サスペンス', 'SF・ホラー', 'ロマンス', '海外小説', '日本小説']
-
-const RAKUTEN_AFFILIATE_ID = '56a2ff10.56251984.56a2ff11.ca76b269'
-const AMAZON_TRACKING_ID = 'kohya0320-22'
-
-const rakutenLink = (title: string) => {
-  const encoded = encodeURIComponent(`https://books.rakuten.co.jp/search/?sitem=${encodeURIComponent(title)}`)
-  return `https://hb.afl.rakuten.co.jp/hgc/${RAKUTEN_AFFILIATE_ID}/?pc=${encoded}`
-}
-
-const amazonLink = (title: string) =>
-  `https://www.amazon.co.jp/s?k=${encodeURIComponent(title)}&tag=${AMAZON_TRACKING_ID}`
 
 const trackEvent = (name: string, params: Record<string, string | number>) => {
   if (typeof window !== 'undefined' && (window as any).gtag) {
@@ -97,7 +74,7 @@ function NovelCard({ novel, index, matchReason }: { novel: Novel; index: number;
             <div className="min-w-0">
               <span className="text-slate-400 text-xs mr-1">#{index + 1}</span>
               <span className="text-white font-bold text-sm leading-snug">{novel.title}</span>
-              <p className="text-slate-400 text-xs mt-0.5">{novel.author} · {novel.genre}</p>
+              <p className="text-slate-400 text-xs mt-0.5">{novel.author}</p>
             </div>
             <span className="shrink-0 bg-slate-700 text-slate-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">
               類似度 {(novel.similarity * 100).toFixed(0)}%
@@ -159,13 +136,8 @@ function NovelCard({ novel, index, matchReason }: { novel: Novel; index: number;
   )
 }
 
-export default function SearchSection({
-  featuredGenres,
-}: {
-  featuredGenres: Record<string, FeaturedNovel[]>
-}) {
+export default function SearchSection() {
   const [query, setQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null)
   const [result, setResult] = useState<SearchResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -196,7 +168,7 @@ export default function SearchSection({
       const res = await fetch('/api/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, genre: selectedGenre }),
+        body: JSON.stringify({ query }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? '検索に失敗しました')
@@ -242,25 +214,6 @@ export default function SearchSection({
           ))}
         </div>
 
-        {/* ジャンル絞り込み */}
-        <div className="mt-4">
-          <p className="text-slate-400 text-xs mb-2">ジャンルで絞り込む（任意）</p>
-          <div className="flex gap-2 flex-wrap">
-            {GENRES.map((g) => (
-              <button
-                key={g}
-                onClick={() => setSelectedGenre(selectedGenre === g ? null : g)}
-                className={`text-xs px-3 py-1 rounded-full border transition ${
-                  selectedGenre === g
-                    ? 'bg-blue-600 border-blue-500 text-white'
-                    : 'bg-slate-700 border-slate-600 text-slate-300 hover:bg-slate-600'
-                }`}
-              >
-                {selectedGenre === g ? `${g} ×` : g}
-              </button>
-            ))}
-          </div>
-        </div>
         <button
           onClick={handleSearch}
           disabled={loading || !query.trim()}
@@ -310,12 +263,6 @@ export default function SearchSection({
                   <h2 className="text-sm font-semibold text-slate-400">
                     検索結果 — {result.novels.length} 件
                   </h2>
-                  {selectedGenre && (
-                    <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
-                      {selectedGenre}
-                      <button onClick={() => setSelectedGenre(null)} className="hover:text-blue-200">×</button>
-                    </span>
-                  )}
                 </div>
                 <div className="space-y-4">
                   {result.novels.map((novel, index) => (
